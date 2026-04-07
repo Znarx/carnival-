@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Carnival World — Isometric Map</title>
+  <link href="https://fonts.googleapis.com/css2?family=Boogaloo&family=Fredoka+One&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============================================================
+     SCENE
+     ============================================================ -->
+<div id="scene">
+
+  <!-- Sky gradient background -->
+  <div class="sky"></div>
+
+  <!-- Drifting clouds -->
+  <div class="cloud" style="width:120px;height:36px;top:5%;left:4%;background:#ffcc80;opacity:.5;animation-duration:30s;"></div>
+  <div class="cloud" style="width:80px;height:26px;top:11%;left:7%;background:#ffb347;opacity:.4;animation-duration:30s;"></div>
+  <div class="cloud" style="width:140px;height:42px;top:4%;left:55%;background:#ffcc80;opacity:.5;animation-duration:38s;animation-delay:-14s;"></div>
+  <div class="cloud" style="width:90px;height:28px;top:16%;left:72%;background:#ffb347;opacity:.4;animation-duration:34s;animation-delay:-6s;"></div>
+  <div class="cloud" style="width:70px;height:22px;top:8%;left:38%;background:#ffd580;opacity:.35;animation-duration:44s;animation-delay:-22s;"></div>
+
+  <!-- Attraction sign labels (populated by JS) -->
+  <div id="signLayer"></div>
+
+  <!-- ===================================================
+       ISOMETRIC SVG MAP
+       =================================================== -->
+  <div id="mapWrap">
+  <svg id="mapSvg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <!-- Ground tile pattern -->
+      <pattern id="grassPat" x="0" y="0" width="60" height="34" patternUnits="userSpaceOnUse" patternTransform="skewX(-30) scaleY(0.6)">
+        <rect width="60" height="34" fill="#7c3ab8"/>
+        <rect width="60" height="34" fill="#8b3dcc" opacity=".4"/>
+      </pattern>
+      <!-- Path texture -->
+      <pattern id="pathPat" x="0" y="0" width="20" height="20" patternUnits="userSpaceOnUse">
+        <rect width="20" height="20" fill="#5a1a96"/>
+        <line x1="0" y1="10" x2="20" y2="10" stroke="#6b2aaa" stroke-width=".5"/>
+      </pattern>
+      <!-- Drop shadow filter -->
+      <filter id="attrShadow" x="-25%" y="-25%" width="150%" height="150%">
+        <feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#2d0050" flood-opacity=".55"/>
+      </filter>
+      <!-- Glow filter -->
+      <filter id="glowFilter" x="-40%" y="-40%" width="180%" height="180%">
+        <feGaussianBlur stdDeviation="5" result="b"/>
+        <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+    </defs>
+
+    <!-- ================================================
+         ISOMETRIC GROUND SLAB
+         ================================================ -->
+    <!-- Top face -->
+    <polygon points="0,380 800,180 1600,380 800,580" fill="#8028b8"/>
+    <!-- Left side face -->
+    <polygon points="0,380 0,900 800,900 800,580" fill="#5a1290"/>
+    <!-- Right side face -->
+    <polygon points="1600,380 1600,900 800,900 800,580" fill="#6a1aa0"/>
+    <!-- Surface depth overlay -->
+    <polygon points="0,380 800,180 1600,380 800,580" fill="#7b28b0" opacity=".6"/>
+
+    <!-- ================================================
+         ISO PATHWAYS
+         ================================================ -->
+    <!-- Main hex hub -->
+    <polygon points="120,470 480,310 1120,310 1480,470 1120,630 480,630" fill="#4e1080" opacity=".85"/>
+    <!-- Central vertical spine -->
+    <polygon points="730,220 870,220 870,650 730,650" fill="#4e1080" opacity=".7" transform="skewY(-12) translate(0,30)"/>
+    <!-- Diagonal road: top-left to center -->
+    <polygon points="100,430 220,360 560,520 440,590" fill="#5a1896" opacity=".9"/>
+    <!-- Diagonal road: top-right to center -->
+    <polygon points="1500,430 1380,360 1040,520 1160,590" fill="#5a1896" opacity=".9"/>
+    <!-- Top path up to ferris wheel -->
+    <polygon points="680,240 920,240 980,330 620,330" fill="#5a1896" opacity=".85"/>
+    <!-- Path to castle -->
+    <polygon points="920,330 1060,330 1100,430 960,430" fill="#5a1896" opacity=".8"/>
+    <!-- Path to carousel -->
+    <polygon points="1100,380 1280,300 1340,390 1160,470" fill="#5a1896" opacity=".8"/>
+    <!-- Path to fun house -->
+    <polygon points="560,520 700,460 740,560 600,620" fill="#5a1896" opacity=".8"/>
+    <!-- Path to circus -->
+    <polygon points="700,380 900,380 920,480 680,480" fill="#5a1896" opacity=".9"/>
+    <!-- Path to haunted tent -->
+    <polygon points="340,560 480,490 520,580 380,650" fill="#5a1896" opacity=".75"/>
+
+    <!-- Path edge highlights -->
+    <line x1="100" y1="430" x2="560" y2="520" stroke="#7b30cc" stroke-width="2" opacity=".5"/>
+    <line x1="220" y1="360" x2="680" y2="450" stroke="#7b30cc" stroke-width="2" opacity=".5"/>
+    <line x1="1500" y1="430" x2="1040" y2="520" stroke="#7b30cc" stroke-width="2" opacity=".5"/>
+    <line x1="680" y1="240" x2="680" y2="480" stroke="#7b30cc" stroke-width="2" opacity=".4"/>
+    <line x1="920" y1="240" x2="920" y2="480" stroke="#7b30cc" stroke-width="2" opacity=".4"/>
+
+    <!-- Ground texture pebbles -->
+    <circle cx="400" cy="520" r="3" fill="#6a20a0" opacity=".5"/>
+    <circle cx="500" cy="560" r="2" fill="#6a20a0" opacity=".4"/>
+    <circle cx="1100" cy="500" r="3" fill="#6a20a0" opacity=".5"/>
+    <circle cx="1200" cy="540" r="2" fill="#6a20a0" opacity=".4"/>
+    <circle cx="750" cy="570" r="3" fill="#6a20a0" opacity=".4"/>
+
+    <!-- ================================================
+         TREES (isometric style)
+         ================================================ -->
+    <g opacity=".9">
+      <!-- Top-left area -->
+      <ellipse cx="180" cy="392" rx="18" ry="8" fill="#2d0050" opacity=".4"/>
+      <circle cx="180" cy="370" r="22" fill="#1a7a3a"/>
+      <circle cx="180" cy="360" r="14" fill="#22a04a"/>
+
+      <ellipse cx="260" cy="348" rx="16" ry="7" fill="#2d0050" opacity=".4"/>
+      <circle cx="260" cy="328" r="19" fill="#1a7a3a"/>
+      <circle cx="260" cy="318" r="12" fill="#22a04a"/>
+
+      <!-- Top-right area -->
+      <ellipse cx="1420" cy="392" rx="18" ry="8" fill="#2d0050" opacity=".4"/>
+      <circle cx="1420" cy="370" r="22" fill="#1a7a3a"/>
+      <circle cx="1420" cy="360" r="14" fill="#22a04a"/>
+
+      <ellipse cx="1340" cy="348" rx="16" ry="7" fill="#2d0050" opacity=".4"/>
+      <circle cx="1340" cy="328" r="19" fill="#1a7a3a"/>
+      <circle cx="1340" cy="318" r="12" fill="#22a04a"/>
+
+      <!-- Mid-left -->
+      <ellipse cx="460" cy="440" rx="14" ry="6" fill="#2d0050" opacity=".4"/>
+      <circle cx="460" cy="422" r="17" fill="#1a7a3a"/>
+      <circle cx="460" cy="413" r="11" fill="#22a04a"/>
+
+      <!-- Mid-right -->
+      <ellipse cx="1140" cy="440" rx="14" ry="6" fill="#2d0050" opacity=".4"/>
+      <circle cx="1140" cy="422" r="17" fill="#1a7a3a"/>
+      <circle cx="1140" cy="413" r="11" fill="#22a04a"/>
+
+      <!-- Bottom areas -->
+      <ellipse cx="320" cy="580" rx="15" ry="7" fill="#2d0050" opacity=".35"/>
+      <circle cx="320" cy="560" r="18" fill="#1a6030"/>
+      <circle cx="320" cy="550" r="12" fill="#1e8040"/>
+
+      <ellipse cx="1280" cy="580" rx="15" ry="7" fill="#2d0050" opacity=".35"/>
+      <circle cx="1280" cy="560" r="18" fill="#1a6030"/>
+      <circle cx="1280" cy="550" r="12" fill="#1e8040"/>
+
+      <ellipse cx="800" cy="610" rx="14" ry="6" fill="#2d0050" opacity=".3"/>
+      <circle cx="800" cy="592" r="17" fill="#1a6030"/>
+      <circle cx="800" cy="582" r="11" fill="#1e8040"/>
+    </g>
+
+    <!-- ================================================
+         STREETLAMPS
+         ================================================ -->
+    <g fill="none" stroke="#c084fc" stroke-width="2">
+      <line x1="550" y1="390" x2="550" y2="440"/><circle cx="550" cy="385" r="5" fill="#ffe066" stroke="#f5a623"/>
+      <line x1="1050" y1="390" x2="1050" y2="440"/><circle cx="1050" cy="385" r="5" fill="#ffe066" stroke="#f5a623"/>
+      <line x1="680" y1="290" x2="680" y2="340"/><circle cx="680" cy="285" r="5" fill="#ffe066" stroke="#f5a623"/>
+      <line x1="920" y1="290" x2="920" y2="340"/><circle cx="920" cy="285" r="5" fill="#ffe066" stroke="#f5a623"/>
+      <line x1="380" y1="490" x2="380" y2="540"/><circle cx="380" cy="485" r="5" fill="#ffe066" stroke="#f5a623"/>
+      <line x1="1220" y1="490" x2="1220" y2="540"/><circle cx="1220" cy="485" r="5" fill="#ffe066" stroke="#f5a623"/>
+    </g>
+
+    <!-- ================================================
+         ATTRACTION: FERRIS WHEEL
+         ================================================ -->
+    <g id="attr-ferris" class="attraction" data-key="ferris" data-name="Ferris Wheel" style="cursor:pointer" filter="url(#attrShadow)">
+      <ellipse cx="640" cy="295" rx="65" ry="22" fill="#3d0a70" opacity=".6"/>
+      <line x1="640" y1="282" x2="610" y2="330" stroke="#aaa" stroke-width="5" stroke-linecap="round"/>
+      <line x1="640" y1="282" x2="670" y2="330" stroke="#aaa" stroke-width="5" stroke-linecap="round"/>
+      <rect x="604" y="327" width="72" height="10" rx="4" fill="#bbb"/>
+      <circle id="fw-ring" cx="640" cy="200" r="82" fill="none" stroke="#00d2a0" stroke-width="9"/>
+      <circle cx="640" cy="200" r="65" fill="none" stroke="#00b894" stroke-width="3" stroke-dasharray="14,7"/>
+      <circle cx="640" cy="200" r="14" fill="#f9c74f" stroke="#e0a800" stroke-width="3"/>
+      <g id="fw-spokes">
+        <line x1="640" y1="200" x2="640" y2="118" stroke="#ddd" stroke-width="2.5"/>
+        <rect x="627" y="106" width="26" height="18" rx="5" fill="#f9c74f" stroke="#e0a800" stroke-width="2"/>
+        <line x1="640" y1="200" x2="640" y2="282" stroke="#ddd" stroke-width="2.5"/>
+        <rect x="627" y="270" width="26" height="18" rx="5" fill="#00cec9" stroke="#00a0a0" stroke-width="2"/>
+        <line x1="640" y1="200" x2="558" y2="200" stroke="#ddd" stroke-width="2.5"/>
+        <rect x="542" y="190" width="26" height="18" rx="5" fill="#ff6b81" stroke="#cc3355" stroke-width="2"/>
+        <line x1="640" y1="200" x2="722" y2="200" stroke="#ddd" stroke-width="2.5"/>
+        <rect x="715" y="190" width="26" height="18" rx="5" fill="#a29bfe" stroke="#7058d0" stroke-width="2"/>
+        <line x1="640" y1="200" x2="582" y2="142" stroke="#ddd" stroke-width="2.5"/>
+        <rect x="566" y="129" width="26" height="18" rx="5" fill="#55efc4" stroke="#00b894" stroke-width="2"/>
+        <line x1="640" y1="200" x2="698" y2="258" stroke="#ddd" stroke-width="2.5"/>
+        <rect x="690" y="252" width="26" height="18" rx="5" fill="#fd79a8" stroke="#cc3366" stroke-width="2"/>
+        <line x1="640" y1="200" x2="698" y2="142" stroke="#ddd" stroke-width="2.5"/>
+        <rect x="690" y="128" width="26" height="18" rx="5" fill="#ffeaa7" stroke="#f5a623" stroke-width="2"/>
+        <line x1="640" y1="200" x2="582" y2="258" stroke="#ddd" stroke-width="2.5"/>
+        <rect x="563" y="252" width="26" height="18" rx="5" fill="#74b9ff" stroke="#4a90d9" stroke-width="2"/>
+      </g>
+      <circle cx="640" cy="200" r="90" fill="transparent"/>
+    </g>
+
+    <!-- ================================================
+         ATTRACTION: BIG TOP CIRCUS
+         ================================================ -->
+    <g id="attr-circus" class="attraction" data-key="circus" data-name="Big Top Circus" style="cursor:pointer" filter="url(#attrShadow)">
+      <ellipse cx="800" cy="490" rx="110" ry="35" fill="#2d0050" opacity=".5"/>
+      <polygon points="700,480 800,440 800,490 700,530" fill="#c01020"/>
+      <polygon points="900,480 800,440 800,490 900,530" fill="#e8192c"/>
+      <polygon points="700,480 800,440 900,480 800,520" fill="#ff2233"/>
+      <polygon points="720,477 735,471 735,517 720,523" fill="#fff8f0" opacity=".55"/>
+      <polygon points="755,462 770,456 770,506 755,512" fill="#fff8f0" opacity=".55"/>
+      <polygon points="830,462 845,456 845,506 830,512" fill="#fff8f0" opacity=".55"/>
+      <polygon points="865,477 880,471 880,517 865,523" fill="#fff8f0" opacity=".55"/>
+      <polygon points="700,480 800,290 800,440" fill="#fff0ec"/>
+      <polygon points="900,480 800,290 800,440" fill="#f0e8e4"/>
+      <polygon points="700,480 800,290 740,460" fill="#e8192c" opacity=".7"/>
+      <polygon points="770,453 800,290 790,450" fill="#e8192c" opacity=".7"/>
+      <polygon points="900,480 800,290 860,460" fill="#e8192c" opacity=".7"/>
+      <polygon points="830,453 800,290 810,450" fill="#e8192c" opacity=".7"/>
+      <line x1="800" y1="290" x2="800" y2="258" stroke="#888" stroke-width="3"/>
+      <circle cx="800" cy="289" r="9" fill="#f9c74f" stroke="#e0a800" stroke-width="2"/>
+      <polygon id="circus-flag" points="800,258 826,266 800,274" fill="#e8192c"/>
+      <polyline points="710,476 738,466 766,476 794,466 822,476 850,466 878,476 900,480" fill="none" stroke="#666" stroke-width="1.5"/>
+      <polygon points="738,466 744,479 732,479" fill="#f9c74f"/>
+      <polygon points="766,476 772,489 760,489" fill="#e8192c"/>
+      <polygon points="794,466 800,479 788,479" fill="#00b894"/>
+      <polygon points="822,476 828,489 816,489" fill="#f9c74f"/>
+      <polygon points="850,466 856,479 844,479" fill="#a29bfe"/>
+      <path d="M778,490 L778,468 Q800,454 822,468 L822,490" fill="#1a0030" stroke="#0a0015" stroke-width="1.5"/>
+      <rect x="690" y="278" width="220" height="255" fill="transparent"/>
+    </g>
+
+    <!-- ================================================
+         ATTRACTION: FUN HOUSE
+         ================================================ -->
+    <g id="attr-funhouse" class="attraction" data-key="funhouse" data-name="Fun House" style="cursor:pointer" filter="url(#attrShadow)">
+      <ellipse cx="290" cy="420" rx="75" ry="24" fill="#2d0050" opacity=".45"/>
+      <polygon points="215,408 290,372 290,420 215,456" fill="#009070"/>
+      <polygon points="365,408 290,372 290,420 365,456" fill="#00b894"/>
+      <polygon points="215,408 290,372 365,408 290,444" fill="#00c8a0"/>
+      <polygon points="232,404 246,398 246,442 232,448" fill="#fff" opacity=".5"/>
+      <polygon points="262,390 276,384 276,430 262,436" fill="#fff" opacity=".5"/>
+      <polygon points="304,390 318,384 318,430 304,436" fill="#fff" opacity=".5"/>
+      <polygon points="334,404 348,398 348,442 334,448" fill="#fff" opacity=".5"/>
+      <polygon points="215,408 290,372 290,258" fill="#f0faf5"/>
+      <polygon points="365,408 290,372 290,258" fill="#e0f5ec"/>
+      <polygon points="215,408 290,258 250,378" fill="#00b894" opacity=".7"/>
+      <polygon points="270,366 290,258 285,368" fill="#00b894" opacity=".7"/>
+      <polygon points="365,408 290,258 335,374" fill="#00b894" opacity=".7"/>
+      <polygon points="310,366 290,258 298,368" fill="#00b894" opacity=".7"/>
+      <line x1="290" y1="258" x2="290" y2="232" stroke="#888" stroke-width="2.5"/>
+      <circle cx="290" cy="257" r="7" fill="#f9c74f" stroke="#e0a800" stroke-width="1.5"/>
+      <polygon id="funhouse-flag" points="290,232 312,240 290,248" fill="#00b894"/>
+      <polyline points="222,405 246,396 270,405 294,396 318,405 342,396 362,405" fill="none" stroke="#555" stroke-width="1.5"/>
+      <polygon points="246,396 252,408 240,408" fill="#f9c74f"/>
+      <polygon points="270,405 276,417 264,417" fill="#e8192c"/>
+      <polygon points="294,396 300,408 288,408" fill="#a29bfe"/>
+      <polygon points="318,405 324,417 312,417" fill="#f9c74f"/>
+      <path d="M272,420 L272,400 Q290,388 308,400 L308,420" fill="#1a0030"/>
+      <rect x="204" y="246" width="172" height="176" fill="transparent"/>
+    </g>
+
+    <!-- ================================================
+         ATTRACTION: HAUNTED TENT
+         ================================================ -->
+    <g id="attr-haunted" class="attraction" data-key="haunted" data-name="Haunted Tent" style="cursor:pointer" filter="url(#attrShadow)">
+      <ellipse cx="270" cy="548" rx="72" ry="22" fill="#2d0050" opacity=".4"/>
+      <polygon points="200,536 270,502 270,548 200,582" fill="#b01020"/>
+      <polygon points="340,536 270,502 270,548 340,582" fill="#e8192c"/>
+      <polygon points="200,536 270,502 340,536 270,570" fill="#ff3344"/>
+      <polygon points="216,532 230,526 230,568 216,574" fill="#fff" opacity=".45"/>
+      <polygon points="248,516 262,510 262,554 248,560" fill="#fff" opacity=".45"/>
+      <polygon points="278,516 292,510 292,554 278,560" fill="#fff" opacity=".45"/>
+      <polygon points="310,532 324,526 324,568 310,574" fill="#fff" opacity=".45"/>
+      <polygon points="200,536 270,502 270,398" fill="#f4ede8"/>
+      <polygon points="340,536 270,502 270,398" fill="#ede0da"/>
+      <polygon points="200,536 270,398 235,506" fill="#e8192c" opacity=".65"/>
+      <polygon points="255,494 270,398 266,496" fill="#e8192c" opacity=".65"/>
+      <polygon points="340,536 270,398 310,502" fill="#e8192c" opacity=".65"/>
+      <polygon points="285,494 270,398 276,496" fill="#e8192c" opacity=".65"/>
+      <line x1="270" y1="398" x2="270" y2="374" stroke="#888" stroke-width="2.5"/>
+      <circle cx="270" cy="397" r="7" fill="#f9c74f" stroke="#e0a800" stroke-width="1.5"/>
+      <polygon id="haunted-flag" points="270,374 292,382 270,390" fill="#e8192c"/>
+      <polyline points="207,532 230,523 253,532 276,523 299,532 322,523 338,532" fill="none" stroke="#555" stroke-width="1.5"/>
+      <polygon points="230,523 236,534 224,534" fill="#f9c74f"/>
+      <polygon points="253,532 259,543 247,543" fill="#a29bfe"/>
+      <polygon points="276,523 282,534 270,534" fill="#00b894"/>
+      <polygon points="299,532 305,543 293,543" fill="#f9c74f"/>
+      <path d="M252,548 L252,528 Q270,516 288,528 L288,548" fill="#1a0030"/>
+      <rect x="190" y="366" width="160" height="188" fill="transparent"/>
+    </g>
+
+    <!-- ================================================
+         ATTRACTION: ENCHANTED CASTLE
+         ================================================ -->
+    <g id="attr-castle" class="attraction" data-key="castle" data-name="Enchanted Castle" style="cursor:pointer" filter="url(#attrShadow)">
+      <ellipse cx="1100" cy="418" rx="100" ry="30" fill="#2d0050" opacity=".45"/>
+      <polygon points="1010,398 1100,360 1100,418 1010,456" fill="#e060b0"/>
+      <polygon points="1190,398 1100,360 1100,418 1190,456" fill="#f472b6"/>
+      <polygon points="1010,398 1100,360 1190,398 1100,436" fill="#f9a8d4"/>
+      <!-- Left tower -->
+      <polygon points="1004,418 1024,410 1024,358 1004,366" fill="#c050a0"/>
+      <polygon points="1044,418 1024,410 1024,358 1044,366" fill="#e060b0"/>
+      <polygon points="1004,366 1024,358 1044,366 1024,374" fill="#f090c8"/>
+      <polygon points="1004,366 1024,310 1024,358" fill="#e0f0ff"/>
+      <polygon points="1044,366 1024,310 1024,358" fill="#d0e8f8"/>
+      <polygon points="1004,366 1024,310 1014,352" fill="#e8192c" opacity=".6"/>
+      <polygon points="1044,366 1024,310 1034,352" fill="#e8192c" opacity=".6"/>
+      <circle cx="1024" cy="309" r="5" fill="#f9c74f" stroke="#e0a800" stroke-width="1.5"/>
+      <line x1="1024" y1="304" x2="1024" y2="286" stroke="#888" stroke-width="2"/>
+      <polygon id="cf1" points="1024,286 1044,293 1024,300" fill="#f9c74f"/>
+      <!-- Right tower -->
+      <polygon points="1156,418 1176,410 1176,358 1156,366" fill="#c050a0"/>
+      <polygon points="1196,418 1176,410 1176,358 1196,366" fill="#e060b0"/>
+      <polygon points="1156,366 1176,358 1196,366 1176,374" fill="#f090c8"/>
+      <polygon points="1156,366 1176,310 1176,358" fill="#e0f0ff"/>
+      <polygon points="1196,366 1176,310 1176,358" fill="#d0e8f8"/>
+      <polygon points="1156,366 1176,310 1166,352" fill="#e8192c" opacity=".6"/>
+      <polygon points="1196,366 1176,310 1186,352" fill="#e8192c" opacity=".6"/>
+      <circle cx="1176" cy="309" r="5" fill="#f9c74f" stroke="#e0a800" stroke-width="1.5"/>
+      <line x1="1176" y1="304" x2="1176" y2="286" stroke="#888" stroke-width="2"/>
+      <polygon id="cf2" points="1176,286 1196,293 1176,300" fill="#f9c74f"/>
+      <!-- Center spire -->
+      <polygon points="1060,398 1100,288 1100,360" fill="#f0ecff"/>
+      <polygon points="1140,398 1100,288 1100,360" fill="#e4e0f8"/>
+      <polygon points="1060,398 1100,288 1080,368" fill="#c026d3" opacity=".6"/>
+      <polygon points="1140,398 1100,288 1120,368" fill="#c026d3" opacity=".6"/>
+      <circle cx="1100" cy="287" r="6" fill="#f9c74f" stroke="#e0a800" stroke-width="1.5"/>
+      <line x1="1100" y1="281" x2="1100" y2="260" stroke="#888" stroke-width="2.5"/>
+      <polygon id="cf3" points="1100,260 1122,268 1100,276" fill="#e8192c"/>
+      <!-- Battlements -->
+      <rect x="1034" y="355" width="10" height="10" rx="2" fill="#f9a8d4" stroke="#e060b0" stroke-width="1"/>
+      <rect x="1052" y="350" width="10" height="10" rx="2" fill="#f9a8d4" stroke="#e060b0" stroke-width="1"/>
+      <rect x="1070" y="347" width="10" height="10" rx="2" fill="#f9a8d4" stroke="#e060b0" stroke-width="1"/>
+      <rect x="1088" y="349" width="10" height="10" rx="2" fill="#f9a8d4" stroke="#e060b0" stroke-width="1"/>
+      <rect x="1106" y="347" width="10" height="10" rx="2" fill="#f9a8d4" stroke="#e060b0" stroke-width="1"/>
+      <rect x="1124" y="349" width="10" height="10" rx="2" fill="#f9a8d4" stroke="#e060b0" stroke-width="1"/>
+      <rect x="1142" y="352" width="10" height="10" rx="2" fill="#f9a8d4" stroke="#e060b0" stroke-width="1"/>
+      <rect x="1160" y="355" width="10" height="10" rx="2" fill="#f9a8d4" stroke="#e060b0" stroke-width="1"/>
+      <!-- Gate & windows -->
+      <path d="M1082,418 L1082,395 Q1100,382 1118,395 L1118,418" fill="#1a0030" stroke="#0a0015" stroke-width="1.5"/>
+      <ellipse cx="1048" cy="392" rx="7" ry="10" fill="#ffe066" stroke="#e0a800" stroke-width="1.5"/>
+      <ellipse cx="1152" cy="392" rx="7" ry="10" fill="#ffe066" stroke="#e0a800" stroke-width="1.5"/>
+      <rect x="996" y="256" width="208" height="165" fill="transparent"/>
+    </g>
+
+    <!-- ================================================
+         ATTRACTION: CAROUSEL
+         ================================================ -->
+    <g id="attr-carousel" class="attraction" data-key="carousel" data-name="Carousel" style="cursor:pointer" filter="url(#attrShadow)">
+      <ellipse cx="1300" cy="430" rx="80" ry="26" fill="#2d0050" opacity=".5"/>
+      <ellipse cx="1300" cy="424" rx="72" ry="22" fill="#6a1aaa"/>
+      <rect x="1294" y="300" width="12" height="128" rx="5" fill="#c084fc"/>
+      <polygon points="1228,414 1300,310 1300,378" fill="#b8c8ff"/>
+      <polygon points="1372,414 1300,310 1300,378" fill="#a0b0f0"/>
+      <polygon points="1228,414 1300,310 1248,392" fill="#fff" opacity=".45"/>
+      <polygon points="1275,382 1300,310 1290,376" fill="#fff" opacity=".45"/>
+      <polygon points="1372,414 1300,310 1355,388" fill="#fff" opacity=".45"/>
+      <polygon points="1325,382 1300,310 1312,378" fill="#fff" opacity=".45"/>
+      <circle cx="1300" cy="309" r="8" fill="#f9c74f" stroke="#e0a800" stroke-width="2"/>
+      <line x1="1300" y1="301" x2="1300" y2="278" stroke="#888" stroke-width="2.5"/>
+      <polygon id="carousel-flag" points="1300,278 1322,286 1300,294" fill="#a29bfe"/>
+      <g id="carousel-spin">
+        <line x1="1300" y1="390" x2="1370" y2="380" stroke="#c084fc" stroke-width="2"/>
+        <ellipse cx="1370" cy="386" rx="16" ry="9" fill="#ffd700" stroke="#e0a800" stroke-width="2"/>
+        <polygon points="1370,377 1382,370 1386,379" fill="#ffd700"/>
+        <line x1="1300" y1="390" x2="1230" y2="380" stroke="#c084fc" stroke-width="2"/>
+        <ellipse cx="1230" cy="386" rx="16" ry="9" fill="#ff6b81" stroke="#cc3355" stroke-width="2"/>
+        <polygon points="1230,377 1218,370 1214,379" fill="#ff6b81"/>
+        <line x1="1300" y1="390" x2="1305" y2="316" stroke="#c084fc" stroke-width="2"/>
+        <ellipse cx="1305" cy="316" rx="16" ry="9" fill="#55efc4" stroke="#00b894" stroke-width="2"/>
+        <polygon points="1305,307 1317,300 1321,309" fill="#55efc4"/>
+        <line x1="1300" y1="390" x2="1295" y2="460" stroke="#c084fc" stroke-width="2"/>
+        <ellipse cx="1295" cy="460" rx="16" ry="9" fill="#74b9ff" stroke="#4a90d9" stroke-width="2"/>
+        <polygon points="1295,451 1283,444 1279,453" fill="#74b9ff"/>
+      </g>
+      <polyline points="1232,412 1256,403 1280,412 1304,403 1328,412 1352,403 1368,412" fill="none" stroke="#666" stroke-width="1.5"/>
+      <polygon points="1256,403 1262,415 1250,415" fill="#f9c74f"/>
+      <polygon points="1280,412 1286,424 1274,424" fill="#e8192c"/>
+      <polygon points="1304,403 1310,415 1298,415" fill="#00b894"/>
+      <polygon points="1328,412 1334,424 1322,424" fill="#a29bfe"/>
+      <rect x="1218" y="270" width="168" height="165" fill="transparent"/>
+    </g>
+
+    <!-- ================================================
+         MINI FOOD STALLS
+         ================================================ -->
+    <!-- Snack stall (top-right) -->
+    <g opacity=".85">
+      <polygon points="1080,296 1130,274 1130,318 1080,340" fill="#4a1080"/>
+      <polygon points="1180,296 1130,274 1130,318 1180,340" fill="#5a1a90"/>
+      <polygon points="1080,296 1130,274 1180,296 1130,318" fill="#6a2aa0"/>
+      <polygon points="1090,293 1100,288 1100,310 1090,315" fill="#ffe066" opacity=".7"/>
+      <polygon points="1110,285 1120,280 1120,304 1110,309" fill="#ffe066" opacity=".7"/>
+      <polygon points="1140,285 1150,280 1150,304 1140,309" fill="#ffe066" opacity=".7"/>
+      <polygon points="1162,293 1172,288 1172,312 1162,317" fill="#ffe066" opacity=".7"/>
+      <text x="1130" y="275" text-anchor="middle" font-family="'Fredoka One',cursive" font-size="10" fill="#f9c74f">🍿 SNACKS</text>
+    </g>
+    <!-- Target stall (bottom center) -->
+    <g opacity=".85">
+      <polygon points="930,530 980,510 980,552 930,572" fill="#4a1080"/>
+      <polygon points="1030,530 980,510 980,552 1030,572" fill="#5a1a90"/>
+      <polygon points="930,530 980,510 1030,530 980,552" fill="#ff8c00"/>
+      <polygon points="940,527 952,522 952,542 940,547" fill="#fff" opacity=".5"/>
+      <polygon points="962,519 974,514 974,534 962,539" fill="#fff" opacity=".5"/>
+      <polygon points="988,519 1000,514 1000,534 988,539" fill="#fff" opacity=".5"/>
+      <polygon points="1010,527 1022,522 1022,542 1010,547" fill="#fff" opacity=".5"/>
+      <text x="980" y="512" text-anchor="middle" font-family="'Fredoka One',cursive" font-size="10" fill="#ffe066">🎯 TARGET</text>
+    </g>
+
+    <!-- ================================================
+         PEOPLE (scattered on paths)
+         ================================================ -->
+    <g>
+      <circle cx="680" cy="348" r="5" fill="#ffb347"/>
+      <rect x="676" y="353" width="8" height="14" rx="3" fill="#e8192c"/>
+      <line x1="676" y1="362" x2="672" y2="372" stroke="#5a3a1a" stroke-width="1.5"/>
+      <line x1="684" y1="362" x2="688" y2="372" stroke="#5a3a1a" stroke-width="1.5"/>
+
+      <circle cx="860" cy="490" r="5" fill="#f0d9c0"/>
+      <rect x="856" y="495" width="8" height="14" rx="3" fill="#00b894"/>
+      <line x1="856" y1="504" x2="852" y2="514" stroke="#5a3a1a" stroke-width="1.5"/>
+      <line x1="864" y1="504" x2="868" y2="514" stroke="#5a3a1a" stroke-width="1.5"/>
+
+      <circle cx="1060" cy="470" r="5" fill="#ffb347"/>
+      <rect x="1056" y="475" width="8" height="14" rx="3" fill="#a29bfe"/>
+      <line x1="1056" y1="484" x2="1052" y2="494" stroke="#5a3a1a" stroke-width="1.5"/>
+      <line x1="1064" y1="484" x2="1068" y2="494" stroke="#5a3a1a" stroke-width="1.5"/>
+
+      <circle cx="370" cy="458" r="5" fill="#f0d9c0"/>
+      <rect x="366" y="463" width="8" height="14" rx="3" fill="#ff6b81"/>
+      <line x1="366" y1="472" x2="362" y2="482" stroke="#5a3a1a" stroke-width="1.5"/>
+      <line x1="374" y1="472" x2="378" y2="482" stroke="#5a3a1a" stroke-width="1.5"/>
+
+      <circle cx="398" cy="468" r="5" fill="#ffb347"/>
+      <rect x="394" y="473" width="8" height="14" rx="3" fill="#74b9ff"/>
+
+      <circle cx="1010" cy="440" r="5" fill="#f0d9c0"/>
+      <rect x="1006" y="445" width="8" height="14" rx="3" fill="#fd79a8"/>
+      <line x1="1006" y1="454" x2="1002" y2="464" stroke="#5a3a1a" stroke-width="1.5"/>
+      <line x1="1014" y1="454" x2="1018" y2="464" stroke="#5a3a1a" stroke-width="1.5"/>
+    </g>
+
+    <!-- ================================================
+         BALLOONS
+         ================================================ -->
+    <g id="balloons">
+      <g id="bl1"><ellipse cx="440" cy="350" rx="11" ry="15" fill="#00cec9"/><line x1="440" y1="365" x2="438" y2="385" stroke="#888" stroke-width="1.5"/></g>
+      <g id="bl2"><ellipse cx="456" cy="338" rx="9" ry="13" fill="#f9c74f"/><line x1="456" y1="351" x2="454" y2="370" stroke="#888" stroke-width="1.5"/></g>
+      <g id="bl3"><ellipse cx="1360" cy="380" rx="11" ry="15" fill="#fd79a8"/><line x1="1360" y1="395" x2="1358" y2="415" stroke="#888" stroke-width="1.5"/></g>
+      <g id="bl4"><ellipse cx="1376" cy="366" rx="9" ry="13" fill="#a29bfe"/><line x1="1376" y1="379" x2="1374" y2="398" stroke="#888" stroke-width="1.5"/></g>
+      <g id="bl5"><ellipse cx="740" cy="450" rx="10" ry="14" fill="#ff6b81"/><line x1="740" y1="464" x2="738" y2="482" stroke="#888" stroke-width="1.5"/></g>
+    </g>
+
+    <!-- ================================================
+         CIRCUS SIGN
+         ================================================ -->
+    <g transform="translate(1380,460)">
+      <polygon points="-10,0 90,0 90,40 -10,40" fill="#f9c74f" stroke="#e0a800" stroke-width="2.5"/>
+      <text x="40" y="27" text-anchor="middle" font-family="'Boogaloo',cursive" font-size="20" fill="#2d0050">CIRCUS</text>
+      <line x1="-10" y1="40" x2="-20" y2="80" stroke="#888" stroke-width="2.5"/>
+      <line x1="90" y1="40" x2="100" y2="80" stroke="#888" stroke-width="2.5"/>
+    </g>
+
+  </svg><!-- end mapSvg -->
+  </div><!-- end mapWrap -->
+
+</div><!-- end scene -->
+
+<!-- Pan hint -->
+<div id="panHint">👆 Drag to explore the map</div>
+
+<!-- Tooltip -->
+<div id="tip" class="tip"></div>
+
+<!-- ============================================================
+     MODAL OVERLAY
+     ============================================================ -->
+<div id="overlay" class="overlay">
+  <div class="modal">
+
+    <!-- Banner header (theme colour set by JS) -->
+    <div class="mhead-banner theme-circus" id="mBanner">
+      <div class="micon" id="mIcon">🎪</div>
+      <div class="mhead-text">
+        <div class="mlabel">🎪 Carnival World — Lesson Plan</div>
+        <div class="mtitle" id="mTitle">Loading…</div>
+        <div class="msub"   id="mSub"></div>
+      </div>
+      <button class="mclose" id="mClose">✕</button>
+    </div>
+
+    <!-- Tab bar (built by JS) -->
+    <div class="mtabs" id="mTabBar"></div>
+
+    <!-- Tab panels (built by JS) -->
+    <div class="mbody" id="mTabBody"></div>
+
+    <!-- Footer -->
+    <div class="mfooter">
+      <button class="mfooter-btn" id="closeBtn">🎡 Back to the Carnival!</button>
+    </div>
+
+  </div>
+</div>
+
+<script src="main.js"></script>
+</body>
+</html>
